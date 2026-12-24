@@ -70,6 +70,58 @@ Item {
         { label: qsTr("On hover"), value: 1 },
         { label: qsTr("Hide"), value: 2 }
     ]
+    property var expandedDisclosures: ({})
+    function isDisclosureExpanded(key) {
+        return root.expandedDisclosures[key] === true
+    }
+    function setDisclosureExpanded(key, value) {
+        var next = Object.assign({}, root.expandedDisclosures)
+        next[key] = value === true
+        root.expandedDisclosures = next
+    }
+    readonly property var disclosureForAnchor: ({
+        "textRenderingCombo": "appearanceAdvanced",
+        "messageLayoutControl": "layoutCustomize",
+        "messageSpacingControl": "layoutCustomize",
+        "threadPlacementControl": "layoutCustomize",
+        "threadStyleControl": "layoutCustomize",
+        "threadRootCollapsedCheck": "layoutCustomize",
+        "timelineAvatarsCombo": "timelineCustomize",
+        "timelineReactionsCombo": "timelineCustomize",
+        "timelineReadReceiptsCombo": "timelineCustomize",
+        "timelineMessageActionsCombo": "timelineCustomize"
+    })
+    function timelineDetailPreset() {
+        var a = app.settings.timelineAvatars
+        var r = app.settings.timelineReactions
+        var rr = app.settings.timelineReadReceipts
+        var m = app.settings.timelineMessageActions
+        if (a === 0 && r === 0 && rr === 0 && m === 0)
+            return 0
+        if (a === 0 && r === 0 && rr === 1 && m === 0)
+            return 1
+        if (a === 2 && r === 1 && rr === 2 && m === 2)
+            return 2
+        return -1
+    }
+    function applyTimelineDetailPreset(preset) {
+        if (preset === 0) {
+            app.settings.timelineAvatars = 0
+            app.settings.timelineReactions = 0
+            app.settings.timelineReadReceipts = 0
+            app.settings.timelineMessageActions = 0
+        } else if (preset === 1) {
+            app.settings.timelineAvatars = 0
+            app.settings.timelineReactions = 0
+            app.settings.timelineReadReceipts = 1
+            app.settings.timelineMessageActions = 0
+        } else if (preset === 2) {
+            app.settings.timelineAvatars = 2
+            app.settings.timelineReactions = 1
+            app.settings.timelineReadReceipts = 2
+            app.settings.timelineMessageActions = 2
+        }
+    }
     readonly property var searchIndex: [
         { title: qsTr("Account"), keywords: QT_TR_NOOP("account profile"),
           section: "account", breadcrumb: qsTr("Account"),
@@ -86,7 +138,7 @@ Item {
           section: "account", breadcrumb: qsTr("Account"),
           anchor: "homeserverField" },
         { title: qsTr("Start minimized"), keywords: QT_TR_NOOP("startup minimized"),
-          section: "account", breadcrumb: qsTr("Account · Startup"),
+          section: "system", breadcrumb: qsTr("System & permissions · Startup"),
           anchor: "startMinimizedCheck" },
 
         { title: qsTr("Theme"),
@@ -104,27 +156,27 @@ Item {
           anchor: "layoutPresetControl" },
         { title: qsTr("Message layout"),
           keywords: QT_TR_NOOP("message layout modern bubbles compact small avatars"),
-          section: "layout", breadcrumb: qsTr("Layout · Messages and threads"),
+          section: "layout", breadcrumb: qsTr("Layout · Messages and threads · Customize"),
           control: "messageLayout",
           anchor: "messageLayoutControl" },
         { title: qsTr("Thread style"),
           keywords: QT_TR_NOOP("thread threads style panel inline nheko element interleaved"),
-          section: "layout", breadcrumb: qsTr("Layout · Messages and threads"),
+          section: "layout", breadcrumb: qsTr("Layout · Messages and threads · Customize"),
           anchor: "threadStyleControl" },
         { title: qsTr("Threads open in"),
           keywords: QT_TR_NOOP("thread threads open placement main view side panel "
                          + "column full width nheko element"),
-          section: "layout", breadcrumb: qsTr("Layout · Messages and threads"),
+          section: "layout", breadcrumb: qsTr("Layout · Messages and threads · Customize"),
           anchor: "threadPlacementControl" },
         { title: qsTr("Collapse the thread's first message"),
           keywords: QT_TR_NOOP("thread threads root first message original header card "
                          + "collapse collapsed compact one line expand"),
-          section: "layout", breadcrumb: qsTr("Layout · Messages and threads"),
+          section: "layout", breadcrumb: qsTr("Layout · Messages and threads · Customize"),
           control: "threadRootCollapsed",
           anchor: "threadRootCollapsedCheck" },
         { title: qsTr("Message spacing"),
           keywords: QT_TR_NOOP("message spacing density compact cozy roomy gap padding"),
-          section: "layout", breadcrumb: qsTr("Layout · Messages and threads"),
+          section: "layout", breadcrumb: qsTr("Layout · Messages and threads · Customize"),
           anchor: "messageSpacingControl" },
         { title: qsTr("Chat background"),
           keywords: QT_TR_NOOP("chat background wallpaper picture image photo backdrop "
@@ -150,7 +202,7 @@ Item {
           section: "appearance",
           breadcrumb: qsTr("Appearance · Background and depth"),
           anchor: "surfaceDepthControl" },
-        { title: qsTr("Spaces rail depth"),
+        { title: qsTr("Spaces nesting style"),
           keywords: QT_TR_NOOP("spaces rail depth space bar sidebar nesting regions "
                          + "classic old style flat tint indent"),
           section: "layout",
@@ -158,17 +210,17 @@ Item {
           control: "spacesRailDepth",
           anchor: "spacesRailDepthControl" },
         { title: qsTr("Text size"), keywords: QT_TR_NOOP("text size font scale"),
-          section: "appearance", breadcrumb: qsTr("Appearance"),
+          section: "appearance", breadcrumb: qsTr("Appearance · Size"),
           anchor: "textScaleSlider" },
         { title: qsTr("Interface zoom"),
           keywords: QT_TR_NOOP("interface zoom scale bigger ui size"),
-          section: "appearance", breadcrumb: qsTr("Appearance"),
+          section: "appearance", breadcrumb: qsTr("Appearance · Size"),
           anchor: "interfaceZoomSlider" },
         { title: qsTr("Text rendering"),
           keywords: QT_TR_NOOP("text rendering anti-aliasing antialiasing aliasing "
                          + "smooth hinting font native blurry fuzzy sharp "
                          + "subpixel fontconfig"),
-          section: "appearance", breadcrumb: qsTr("Appearance"),
+          section: "appearance", breadcrumb: qsTr("Appearance · Size · Advanced"),
           anchor: "textRenderingCombo" },
         { title: qsTr("Font"), keywords: QT_TR_NOOP("font family typeface"),
           section: "appearance", breadcrumb: qsTr("Appearance"),
@@ -220,23 +272,27 @@ Item {
           section: "chat", breadcrumb: qsTr("Chat · Timeline"),
           control: "collapseEmbeds",
           anchor: "collapseEmbedsCheck" },
+        { title: qsTr("Timeline detail"),
+          keywords: QT_TR_NOOP("timeline detail preset full balanced minimal declutter"),
+          section: "chat", breadcrumb: qsTr("Chat · Timeline"),
+          anchor: "timelineDetailControl" },
         { title: qsTr("Avatars in messages"),
           keywords: QT_TR_NOOP("avatar avatars picture profile sender hide hover "
                          + "gutter declutter"),
-          section: "chat", breadcrumb: qsTr("Chat · Timeline"),
+          section: "chat", breadcrumb: qsTr("Chat · Timeline · Customize"),
           anchor: "timelineAvatarsCombo" },
         { title: qsTr("Reactions"),
           keywords: QT_TR_NOOP("reaction reactions emoji chips hide hover declutter"),
-          section: "chat", breadcrumb: qsTr("Chat · Timeline"),
+          section: "chat", breadcrumb: qsTr("Chat · Timeline · Customize"),
           anchor: "timelineReactionsCombo" },
         { title: qsTr("Read receipts"),
           keywords: QT_TR_NOOP("read receipts seen faces avatars hide hover declutter"),
-          section: "chat", breadcrumb: qsTr("Chat · Timeline"),
+          section: "chat", breadcrumb: qsTr("Chat · Timeline · Customize"),
           anchor: "timelineReadReceiptsCombo" },
         { title: qsTr("Message actions on hover"),
           keywords: QT_TR_NOOP("message actions hover bar toolbar react reply thread "
                          + "popup hide declutter irc"),
-          section: "chat", breadcrumb: qsTr("Chat · Timeline"),
+          section: "chat", breadcrumb: qsTr("Chat · Timeline · Customize"),
           anchor: "timelineMessageActionsCombo" },
         { title: qsTr("Show emoji-only messages large"),
           keywords: QT_TR_NOOP("big large emoji jumbo size"),
@@ -324,7 +380,7 @@ Item {
         { title: qsTr("Start in the tray"),
           keywords: QT_TR_NOOP("tray start startup minimized background icon "
                          + "menu bar hidden"),
-          section: "layout", breadcrumb: qsTr("Layout · System tray"),
+          section: "system", breadcrumb: qsTr("System & permissions · Startup"),
           anchor: "startInTrayCheck", requiresTray: true },
         { title: qsTr("Side panel width"),
           keywords: QT_TR_NOOP("side panel width members threads size"),
@@ -386,9 +442,9 @@ Item {
           anchor: "personalDictionaryHeading" },
 
         { title: qsTr("Stream Info"),
-          keywords: QT_TR_NOOP("call video screen share codec encoder bitrate FPS debug overlay"),
-          section: "shortcuts", breadcrumb: qsTr("Keyboard shortcuts"),
-          anchor: "shortcutsHeading" },
+          keywords: QT_TR_NOOP("call video screen share codec encoder bitrate FPS debug overlay shortcut ctrl+f9"),
+          section: "sound", breadcrumb: qsTr("Sound & video · Calls"),
+          anchor: "callSoundsEnabledCheck" },
         { title: qsTr("Keyboard shortcuts"),
           keywords: QT_TR_NOOP("keyboard shortcut shortcuts key keys binding rebind hotkey"),
           section: "shortcuts", breadcrumb: qsTr("Keyboard shortcuts"),
@@ -410,7 +466,7 @@ Item {
         { title: qsTr("Start automatically on login"),
           keywords: QT_TR_NOOP("autostart login background portal desktop session minimized"),
           section: "system",
-          breadcrumb: qsTr("System & permissions"),
+          breadcrumb: qsTr("System & permissions · Startup"),
           anchor: "autostartEnabledCheck", platform: "linux" },
         { title: qsTr("Desktop integration & permissions"),
           keywords: QT_TR_NOOP("kde plasma portal permissions notifications shortcuts wallet camera"),
@@ -485,7 +541,7 @@ Item {
           anchor: "callPictureInPictureCheck" },
         { title: qsTr("Ring for incoming voice calls"),
           keywords: QT_TR_NOOP("ring ringer ringtone sound incoming call alert"),
-          section: "notifications", breadcrumb: qsTr("Notifications"),
+          section: "sound", breadcrumb: qsTr("Sound & video · Call sounds"),
           anchor: "ringForCallsCheck" },
         { title: qsTr("Desktop notifications"),
           keywords: QT_TR_NOOP("notifications desktop enable"),
@@ -564,6 +620,11 @@ Item {
           section: "privacy",
           breadcrumb: qsTr("Privacy & security · Device trust"),
           anchor: "strictDeviceTrustCheck" },
+        { title: qsTr("Encrypt new private rooms by default"),
+          keywords: QT_TR_NOOP("encrypt encryption e2ee new room private disable unencrypted default"),
+          section: "privacy",
+          breadcrumb: qsTr("Privacy & security · Device trust"),
+          anchor: "newRoomsEncryptedCheck" },
 
         { title: qsTr("Keep downloaded media on this device"),
           keywords: QT_TR_NOOP("media cache video image picture file download "
@@ -889,6 +950,9 @@ Item {
             return
         root.section = entry.section
         root.searchRevealAnchor = entry.anchor || ""
+        var disclosureKey = root.disclosureForAnchor[root.searchRevealAnchor]
+        if (disclosureKey)
+            root.setDisclosureExpanded(disclosureKey, true)
         root.applySearchReveal(true)
         // Repeat until the pane holds still: a section change relayouts the
         // pane in the polish pass before the next frame, so the first y read
@@ -991,7 +1055,6 @@ Item {
               anchors: ["notificationsEnabledCheck"] },
             { label: qsTr("Previews"), anchors: ["notificationPreviewCombo"] },
             { label: qsTr("Sound"), anchors: ["notificationSoundCombo"] },
-            { label: qsTr("Calls"), anchors: ["ringForCallsCheck"] },
             { label: qsTr("Unread dot"), anchors: ["unreadDotModeCombo"] },
             { label: qsTr("Mute all"), anchors: ["pushMasterMuteSwitch"] },
             { label: qsTr("Default alerts"), anchors: ["pushDmDefaultCombo"] },
@@ -3286,224 +3349,265 @@ Item {
                             }
                         }
 
-                        SettingsGroupLabel { text: qsTr("Text size") }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: AppTheme.spacing12
-                            Label {
-                                text: "A"
-                                color: AppTheme.stormTextMuted
-                                font.pixelSize: 12
-                                Layout.preferredWidth: 20
-                            }
-                            Slider {
-                                id: textScaleSlider
-                                objectName: "textScaleSlider"
-                                implicitHeight: 24
-                                Layout.fillWidth: true
-                                Layout.maximumWidth: 320
-                                from: 75
-                                to: 150
-                                stepSize: 5
-                                snapMode: Slider.SnapAlways
-                                value: app.settings.textScale
-                                onMoved: if (!pressed)
-                                    app.settings.textScale = Math.round(value)
-                                onPressedChanged: if (!pressed)
-                                    app.settings.textScale = Math.round(value)
-                                Accessible.name: qsTr("Message text size")
-                                background: Rectangle {
-                                    x: textScaleSlider.leftPadding
-                                    y: textScaleSlider.topPadding
-                                       + textScaleSlider.availableHeight / 2 - 2
-                                    width: textScaleSlider.availableWidth
-                                    height: 4
-                                    radius: AppTheme.radiusPill
-                                    color: AppTheme.stormInset
-                                    Rectangle {
-                                        width: textScaleSlider.visualPosition
-                                               * parent.width
-                                        height: parent.height
-                                        radius: AppTheme.radiusPill
-                                        color: AppTheme.bolt
+                        SettingsGroupLabel { text: qsTr("Size") }
+                        SettingsCard {
+                            ColumnLayout {
+                                width: parent.width
+                                spacing: AppTheme.spacing8
+                                Label {
+                                    text: qsTr("Text size")
+                                    color: AppTheme.stormTextSecondary
+                                    font.pixelSize: AppTheme.settingsOptionSize
+                                    font.weight: AppTheme.weightStrong
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: AppTheme.spacing12
+                                    Label {
+                                        text: "A"
+                                        color: AppTheme.stormTextMuted
+                                        font.pixelSize: 12
+                                        Layout.preferredWidth: 20
+                                    }
+                                    Slider {
+                                        id: textScaleSlider
+                                        objectName: "textScaleSlider"
+                                        implicitHeight: 24
+                                        Layout.fillWidth: true
+                                        Layout.maximumWidth: 320
+                                        from: 75
+                                        to: 150
+                                        stepSize: 5
+                                        snapMode: Slider.SnapAlways
+                                        value: app.settings.textScale
+                                        onMoved: if (!pressed)
+                                            app.settings.textScale = Math.round(value)
+                                        onPressedChanged: if (!pressed)
+                                            app.settings.textScale = Math.round(value)
+                                        Accessible.name: qsTr("Message text size")
+                                        background: Rectangle {
+                                            x: textScaleSlider.leftPadding
+                                            y: textScaleSlider.topPadding
+                                               + textScaleSlider.availableHeight / 2 - 2
+                                            width: textScaleSlider.availableWidth
+                                            height: 4
+                                            radius: AppTheme.radiusPill
+                                            color: AppTheme.stormInset
+                                            Rectangle {
+                                                width: textScaleSlider.visualPosition
+                                                       * parent.width
+                                                height: parent.height
+                                                radius: AppTheme.radiusPill
+                                                color: AppTheme.bolt
+                                            }
+                                        }
+                                        handle: Rectangle {
+                                            x: textScaleSlider.leftPadding
+                                               + textScaleSlider.visualPosition
+                                                 * (textScaleSlider.availableWidth - width)
+                                            y: textScaleSlider.topPadding
+                                               + textScaleSlider.availableHeight / 2
+                                               - height / 2
+                                            width: 16; height: 16; radius: 8
+                                            color: "#FFFFFF"
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                anchors.topMargin: 1
+                                                anchors.bottomMargin: -1
+                                                radius: 8
+                                                z: -1
+                                                color: "#40000000"
+                                            }
+                                            border.width: textScaleSlider.visualFocus ? 2 : 1
+                                            border.color: textScaleSlider.visualFocus
+                                                          ? AppTheme.bolt
+                                                          : AppTheme.stormBorderStrong
+                                        }
+                                    }
+                                    Label {
+                                        text: "A"
+                                        color: AppTheme.stormTextMuted
+                                        font.pixelSize: 18
+                                        Layout.preferredWidth: 20
+                                    }
+                                    SettingsPercentBox {
+                                        objectName: "textScalePercentBox"
+                                        slider: textScaleSlider
+                                        follows: app.settings.textScale
                                     }
                                 }
-                                handle: Rectangle {
-                                    x: textScaleSlider.leftPadding
-                                       + textScaleSlider.visualPosition
-                                         * (textScaleSlider.availableWidth - width)
-                                    y: textScaleSlider.topPadding
-                                       + textScaleSlider.availableHeight / 2
-                                       - height / 2
-                                    width: 16; height: 16; radius: 8
-                                    color: "#FFFFFF"
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        anchors.topMargin: 1
-                                        anchors.bottomMargin: -1
-                                        radius: 8
-                                        z: -1
-                                        color: "#40000000"
-                                    }
-                                    border.width: textScaleSlider.visualFocus ? 2 : 1
-                                    border.color: textScaleSlider.visualFocus
-                                                  ? AppTheme.bolt
-                                                  : AppTheme.stormBorderStrong
+                                Label {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: AppTheme.spacing4
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: AppTheme.lineHeightBody
+                                    lineHeightMode: Text.ProportionalHeight
+                                    color: AppTheme.stormTextMuted
+                                    font.pixelSize: AppTheme.settingsHintSize
+                                    text: qsTr("Scales message, list and Settings text, "
+                                               + "and the Spaces rail with it, so its "
+                                               + "nesting levels stay readable at any "
+                                               + "size. Icons and the window layout keep "
+                                               + "their size — Interface zoom below "
+                                               + "scales the whole window.")
                                 }
-                            }
-                            Label {
-                                text: "A"
-                                color: AppTheme.stormTextMuted
-                                font.pixelSize: 18
-                                Layout.preferredWidth: 20
-                            }
-                            SettingsPercentBox {
-                                objectName: "textScalePercentBox"
-                                slider: textScaleSlider
-                                follows: app.settings.textScale
-                            }
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            Layout.leftMargin: AppTheme.spacing4
-                            wrapMode: Text.WordWrap
-                            lineHeight: AppTheme.lineHeightBody
-                            lineHeightMode: Text.ProportionalHeight
-                            color: AppTheme.stormTextMuted
-                            font.pixelSize: AppTheme.settingsHintSize
-                            text: qsTr("Scales message, list and Settings text, "
-                                       + "and the Spaces rail with it, so its "
-                                       + "nesting levels stay readable at any "
-                                       + "size. Icons and the window layout keep "
-                                       + "their size — Interface zoom below "
-                                       + "scales the whole window.")
-                        }
 
-                        SettingsGroupLabel { text: qsTr("Interface zoom") }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: AppTheme.spacing12
-                            Item { Layout.preferredWidth: 20 }
-                            Slider {
-                                id: interfaceZoomSlider
-                                objectName: "interfaceZoomSlider"
-                                implicitHeight: 24
-                                Layout.fillWidth: true
-                                Layout.maximumWidth: 320
-                                from: 75
-                                to: 150
-                                stepSize: 5
-                                snapMode: Slider.SnapAlways
-                                value: app.settings.interfaceZoom
-                                onMoved: if (!pressed)
-                                    app.settings.interfaceZoom = Math.round(value)
-                                onPressedChanged: if (!pressed)
-                                    app.settings.interfaceZoom = Math.round(value)
-                                Accessible.name: qsTr("Interface zoom")
-                                background: Rectangle {
-                                    x: interfaceZoomSlider.leftPadding
-                                    y: interfaceZoomSlider.topPadding
-                                       + interfaceZoomSlider.availableHeight / 2
-                                       - 2
-                                    width: interfaceZoomSlider.availableWidth
-                                    height: 4
-                                    radius: AppTheme.radiusPill
-                                    color: AppTheme.stormInset
-                                    Rectangle {
-                                        width: interfaceZoomSlider.visualPosition
-                                               * parent.width
-                                        height: parent.height
-                                        radius: AppTheme.radiusPill
-                                        color: AppTheme.bolt
+                                Label {
+                                    Layout.topMargin: AppTheme.spacing8
+                                    text: qsTr("Interface zoom")
+                                    color: AppTheme.stormTextSecondary
+                                    font.pixelSize: AppTheme.settingsOptionSize
+                                    font.weight: AppTheme.weightStrong
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: AppTheme.spacing12
+                                    Item { Layout.preferredWidth: 20 }
+                                    Slider {
+                                        id: interfaceZoomSlider
+                                        objectName: "interfaceZoomSlider"
+                                        implicitHeight: 24
+                                        Layout.fillWidth: true
+                                        Layout.maximumWidth: 320
+                                        from: 75
+                                        to: 150
+                                        stepSize: 5
+                                        snapMode: Slider.SnapAlways
+                                        value: app.settings.interfaceZoom
+                                        onMoved: if (!pressed)
+                                            app.settings.interfaceZoom = Math.round(value)
+                                        onPressedChanged: if (!pressed)
+                                            app.settings.interfaceZoom = Math.round(value)
+                                        Accessible.name: qsTr("Interface zoom")
+                                        background: Rectangle {
+                                            x: interfaceZoomSlider.leftPadding
+                                            y: interfaceZoomSlider.topPadding
+                                               + interfaceZoomSlider.availableHeight / 2
+                                               - 2
+                                            width: interfaceZoomSlider.availableWidth
+                                            height: 4
+                                            radius: AppTheme.radiusPill
+                                            color: AppTheme.stormInset
+                                            Rectangle {
+                                                width: interfaceZoomSlider.visualPosition
+                                                       * parent.width
+                                                height: parent.height
+                                                radius: AppTheme.radiusPill
+                                                color: AppTheme.bolt
+                                            }
+                                        }
+                                        handle: Rectangle {
+                                            x: interfaceZoomSlider.leftPadding
+                                               + interfaceZoomSlider.visualPosition
+                                                 * (interfaceZoomSlider.availableWidth
+                                                    - width)
+                                            y: interfaceZoomSlider.topPadding
+                                               + interfaceZoomSlider.availableHeight / 2
+                                               - height / 2
+                                            width: 16; height: 16; radius: 8
+                                            color: "#FFFFFF"
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                anchors.topMargin: 1
+                                                anchors.bottomMargin: -1
+                                                radius: 8
+                                                z: -1
+                                                color: "#40000000"
+                                            }
+                                            border.width: interfaceZoomSlider.visualFocus
+                                                          ? 2 : 1
+                                            border.color: interfaceZoomSlider.visualFocus
+                                                          ? AppTheme.bolt
+                                                          : AppTheme.stormBorderStrong
+                                        }
+                                    }
+                                    Item { Layout.preferredWidth: 20 }
+                                    SettingsPercentBox {
+                                        objectName: "interfaceZoomPercentBox"
+                                        slider: interfaceZoomSlider
+                                        follows: app.settings.interfaceZoom
                                     }
                                 }
-                                handle: Rectangle {
-                                    x: interfaceZoomSlider.leftPadding
-                                       + interfaceZoomSlider.visualPosition
-                                         * (interfaceZoomSlider.availableWidth
-                                            - width)
-                                    y: interfaceZoomSlider.topPadding
-                                       + interfaceZoomSlider.availableHeight / 2
-                                       - height / 2
-                                    width: 16; height: 16; radius: 8
-                                    color: "#FFFFFF"
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        anchors.topMargin: 1
-                                        anchors.bottomMargin: -1
-                                        radius: 8
-                                        z: -1
-                                        color: "#40000000"
-                                    }
-                                    border.width: interfaceZoomSlider.visualFocus
-                                                  ? 2 : 1
-                                    border.color: interfaceZoomSlider.visualFocus
-                                                  ? AppTheme.bolt
-                                                  : AppTheme.stormBorderStrong
+                                Label {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: AppTheme.spacing4
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: AppTheme.lineHeightBody
+                                    lineHeightMode: Text.ProportionalHeight
+                                    color: AppTheme.stormTextMuted
+                                    font.pixelSize: AppTheme.settingsHintSize
+                                    text: qsTr("Scales the entire interface — text, "
+                                               + "icons and layout. Ctrl+= and Ctrl+- "
+                                               + "adjust it anywhere. Takes effect the "
+                                               + "next time Lightning starts.")
                                 }
-                            }
-                            Item { Layout.preferredWidth: 20 }
-                            SettingsPercentBox {
-                                objectName: "interfaceZoomPercentBox"
-                                slider: interfaceZoomSlider
-                                follows: app.settings.interfaceZoom
-                            }
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            Layout.leftMargin: AppTheme.spacing4
-                            wrapMode: Text.WordWrap
-                            lineHeight: AppTheme.lineHeightBody
-                            lineHeightMode: Text.ProportionalHeight
-                            color: AppTheme.stormTextMuted
-                            font.pixelSize: AppTheme.settingsHintSize
-                            text: qsTr("Scales the entire interface — text, "
-                                       + "icons and layout. Ctrl+= and Ctrl+- "
-                                       + "adjust it anywhere. Takes effect the "
-                                       + "next time Lightning starts.")
-                        }
 
-                        SettingsGroupLabel { text: qsTr("Text rendering") }
-                        AppComboBox {
-                            id: textRenderingCombo
-                            objectName: "textRenderingCombo"
-                            storm: true
-                            Layout.fillWidth: true
-                            Layout.maximumWidth: 420
-                            textRole: "label"
-                            valueRole: "value"
-                            model: [
-                                { label: qsTr("Smooth (default)"), value: 0 },
-                                { label: qsTr("Native (follows your system's "
-                                              + "font hinting and anti-aliasing)"),
-                                  value: 1 }
-                            ]
-                            function syncFromSetting() {
-                                syncToValue(app.settings.textRendering)
-                            }
-                            Component.onCompleted: syncFromSetting()
-                            Connections {
-                                target: app.settings
-                                function onTextRenderingChanged() {
-                                    textRenderingCombo.syncFromSetting()
+                                AppButton {
+                                    objectName: "appearanceAdvancedToggle"
+                                    Layout.topMargin: AppTheme.spacing4
+                                    storm: true
+                                    size: "sm"
+                                    text: root.isDisclosureExpanded("appearanceAdvanced")
+                                          ? qsTr("Hide Advanced")
+                                          : qsTr("Advanced…")
+                                    onClicked: root.setDisclosureExpanded(
+                                        "appearanceAdvanced",
+                                        !root.isDisclosureExpanded("appearanceAdvanced"))
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: AppTheme.spacing8
+                                    spacing: AppTheme.spacing8
+                                    visible: root.isDisclosureExpanded("appearanceAdvanced")
+                                    Label {
+                                        text: qsTr("Text rendering")
+                                        color: AppTheme.stormTextSecondary
+                                        font.pixelSize: AppTheme.settingsOptionSize
+                                        font.weight: AppTheme.weightStrong
+                                    }
+                                    AppComboBox {
+                                        id: textRenderingCombo
+                                        objectName: "textRenderingCombo"
+                                        storm: true
+                                        Layout.fillWidth: true
+                                        Layout.maximumWidth: 420
+                                        textRole: "label"
+                                        valueRole: "value"
+                                        model: [
+                                            { label: qsTr("Smooth (default)"), value: 0 },
+                                            { label: qsTr("Native (follows your system's "
+                                                          + "font hinting and anti-aliasing)"),
+                                              value: 1 }
+                                        ]
+                                        function syncFromSetting() {
+                                            syncToValue(app.settings.textRendering)
+                                        }
+                                        Component.onCompleted: syncFromSetting()
+                                        Connections {
+                                            target: app.settings
+                                            function onTextRenderingChanged() {
+                                                textRenderingCombo.syncFromSetting()
+                                            }
+                                        }
+                                        onActivated: app.settings.textRendering = currentValue
+                                        Accessible.name: qsTr("Text rendering")
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: AppTheme.spacing4
+                                        wrapMode: Text.WordWrap
+                                        lineHeight: AppTheme.lineHeightBody
+                                        lineHeightMode: Text.ProportionalHeight
+                                        color: AppTheme.stormTextMuted
+                                        font.pixelSize: AppTheme.settingsHintSize
+                                        text: qsTr("Native hands text to your system's "
+                                                   + "font renderer, so it follows its "
+                                                   + "hinting and anti-aliasing settings. "
+                                                   + "Takes effect the next time "
+                                                   + "Lightning starts.")
+                                    }
                                 }
                             }
-                            onActivated: app.settings.textRendering = currentValue
-                            Accessible.name: qsTr("Text rendering")
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            Layout.leftMargin: AppTheme.spacing4
-                            wrapMode: Text.WordWrap
-                            lineHeight: AppTheme.lineHeightBody
-                            lineHeightMode: Text.ProportionalHeight
-                            color: AppTheme.stormTextMuted
-                            font.pixelSize: AppTheme.settingsHintSize
-                            text: qsTr("Native hands text to your system's "
-                                       + "font renderer, so it follows its "
-                                       + "hinting and anti-aliasing settings. "
-                                       + "Takes effect the next time "
-                                       + "Lightning starts.")
                         }
 
                         SettingsGroupLabel { text: qsTr("Font") }
@@ -4317,127 +4421,147 @@ Item {
                                     lineHeight: AppTheme.lineHeightBody
                                     lineHeightMode: Text.ProportionalHeight
                                 }
-                                SettingsChoiceRow {
-                                    label: qsTr("Message layout")
-                                    SegmentedControl {
-                                        storm: true
-                                        objectName: "messageLayoutControl"
-                                        model: [
-                                            { label: qsTr("Modern"), value: 0 },
-                                            { label: qsTr("Bubbles"), value: 1 },
-                                            { label: qsTr("Compact"), value: 2 },
-                                            { label: qsTr("Small avatars"), value: 3 },
-                                        ]
-                                        current: app.settings.messageLayout
-                                        onActivated: (value) =>
-                                            app.settings.messageLayout = value
-                                    }
-                                    PresetOriginLabel {
-                                        objectName: "messageLayoutPresetOrigin"
-                                        key: "messageLayout"
-                                    }
-                                    Label {
-                                        Layout.fillWidth: true
-                                        Layout.leftMargin: AppTheme.spacing4
-                                        wrapMode: Text.WordWrap
-                                        lineHeight: AppTheme.lineHeightBody
-                                        lineHeightMode: Text.ProportionalHeight
-                                        color: AppTheme.stormTextMuted
-                                        font.pixelSize: AppTheme.settingsHintSize
-                                        text: qsTr("Bubbles applies to direct messages; rooms keep "
-                                                   + "the Modern rows. Compact tightens every timeline. "
-                                                   + "Small avatars puts a small avatar beside each "
-                                                   + "sender's name, above their messages.")
-                                    }
+                                AppButton {
+                                    objectName: "layoutCustomizeToggle"
+                                    storm: true
+                                    size: "sm"
+                                    text: (root.isDisclosureExpanded("layoutCustomize")
+                                           || app.settings.layoutPresetCustomized)
+                                          ? qsTr("Hide Customize")
+                                          : qsTr("Customize…")
+                                    onClicked: root.setDisclosureExpanded(
+                                        "layoutCustomize",
+                                        !(root.isDisclosureExpanded("layoutCustomize")
+                                          || app.settings.layoutPresetCustomized))
                                 }
-                                SettingsChoiceRow {
-                                    label: qsTr("Message spacing")
-                                    SegmentedControl {
-                                        storm: true
-                                        objectName: "messageSpacingControl"
-                                        model: [
-                                            { label: qsTr("Compact"), value: 0 },
-                                            { label: qsTr("Cozy"), value: 1 },
-                                            { label: qsTr("Roomy"), value: 2 },
-                                        ]
-                                        current: app.settings.messageSpacing
-                                        onActivated: (value) =>
-                                            app.settings.messageSpacing = value
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: AppTheme.spacing8
+                                    spacing: AppTheme.spacing12
+                                    visible: root.isDisclosureExpanded("layoutCustomize")
+                                             || app.settings.layoutPresetCustomized
+                                    SettingsChoiceRow {
+                                        label: qsTr("Message layout")
+                                        SegmentedControl {
+                                            storm: true
+                                            objectName: "messageLayoutControl"
+                                            model: [
+                                                { label: qsTr("Modern"), value: 0 },
+                                                { label: qsTr("Bubbles"), value: 1 },
+                                                { label: qsTr("Compact"), value: 2 },
+                                                { label: qsTr("Small avatars"), value: 3 },
+                                            ]
+                                            current: app.settings.messageLayout
+                                            onActivated: (value) =>
+                                                app.settings.messageLayout = value
+                                        }
+                                        PresetOriginLabel {
+                                            objectName: "messageLayoutPresetOrigin"
+                                            key: "messageLayout"
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            Layout.leftMargin: AppTheme.spacing4
+                                            wrapMode: Text.WordWrap
+                                            lineHeight: AppTheme.lineHeightBody
+                                            lineHeightMode: Text.ProportionalHeight
+                                            color: AppTheme.stormTextMuted
+                                            font.pixelSize: AppTheme.settingsHintSize
+                                            text: qsTr("Bubbles applies to direct messages; rooms keep "
+                                                       + "the Modern rows. Compact tightens every timeline. "
+                                                       + "Small avatars puts a small avatar beside each "
+                                                       + "sender's name, above their messages.")
+                                        }
+                                    }
+                                    SettingsChoiceRow {
+                                        label: qsTr("Message spacing")
+                                        SegmentedControl {
+                                            storm: true
+                                            objectName: "messageSpacingControl"
+                                            model: [
+                                                { label: qsTr("Compact"), value: 0 },
+                                                { label: qsTr("Cozy"), value: 1 },
+                                                { label: qsTr("Roomy"), value: 2 },
+                                            ]
+                                            current: app.settings.messageSpacing
+                                            onActivated: (value) =>
+                                                app.settings.messageSpacing = value
+                                            Accessible.description: qsTr(
+                                                "Space between messages and between senders")
+                                        }
+                                        PresetOriginLabel {
+                                            objectName: "messageSpacingPresetOrigin"
+                                            key: "messageSpacing"
+                                        }
+                                    }
+                                    SettingsChoiceRow {
+                                        label: qsTr("Threads open in")
+                                        SegmentedControl {
+                                            storm: true
+                                            objectName: "threadPlacementControl"
+                                            model: [
+                                                { label: qsTr("Main view"), value: 1 },
+                                                { label: qsTr("Side panel"), value: 0 },
+                                            ]
+                                            current: app.settings.threadPlacement
+                                            onActivated: (value) =>
+                                                app.settings.threadPlacement = value
+                                        }
+                                        PresetOriginLabel {
+                                            objectName: "threadPlacementPresetOrigin"
+                                            key: "threadPlacement"
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            Layout.leftMargin: AppTheme.spacing4
+                                            wrapMode: Text.WordWrap
+                                            lineHeight: AppTheme.lineHeightBody
+                                            lineHeightMode: Text.ProportionalHeight
+                                            color: AppTheme.stormTextMuted
+                                            font.pixelSize: AppTheme.textMeta
+                                            text: qsTr("Where an opened thread is shown: in place of "
+                                                       + "the room, with Back to return, or beside it. "
+                                                       + "Either way it loads the thread's whole "
+                                                       + "history and keeps its own draft.")
+                                        }
+                                    }
+                                    SettingsChoiceRow {
+                                        label: qsTr("Thread style")
+                                        SegmentedControl {
+                                            storm: true
+                                            objectName: "threadStyleControl"
+                                            model: [
+                                                { label: qsTr("Thread panel"), value: 0 },
+                                                { label: qsTr("Inline"), value: 1 },
+                                            ]
+                                            current: app.settings.threadStyle
+                                            onActivated: (value) =>
+                                                app.settings.threadStyle = value
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            Layout.leftMargin: AppTheme.spacing4
+                                            wrapMode: Text.WordWrap
+                                            lineHeight: AppTheme.lineHeightBody
+                                            lineHeightMode: Text.ProportionalHeight
+                                            color: AppTheme.stormTextMuted
+                                            font.pixelSize: AppTheme.textMeta
+                                            text: qsTr("Thread panel keeps thread replies out of the "
+                                                       + "room, like Element. Inline keeps them in the "
+                                                       + "room in time order with a thread tag, like "
+                                                       + "Nheko; click a tag to open that thread.")
+                                        }
+                                    }
+                                    SettingsCheckBox {
+                                        palette.windowText: AppTheme.stormText
+                                        objectName: "threadRootCollapsedCheck"
+                                        text: qsTr("Collapse the thread's first message")
+                                        checked: app.settings.threadRootCollapsed
+                                        onToggled: app.settings.threadRootCollapsed = checked
                                         Accessible.description: qsTr(
-                                            "Space between messages and between senders")
+                                            "Show the message a thread started from as one line "
+                                            + "at the top of the thread")
                                     }
-                                    PresetOriginLabel {
-                                        objectName: "messageSpacingPresetOrigin"
-                                        key: "messageSpacing"
-                                    }
-                                }
-                                SettingsChoiceRow {
-                                    label: qsTr("Threads open in")
-                                    SegmentedControl {
-                                        storm: true
-                                        objectName: "threadPlacementControl"
-                                        model: [
-                                            { label: qsTr("Main view"), value: 1 },
-                                            { label: qsTr("Side panel"), value: 0 },
-                                        ]
-                                        current: app.settings.threadPlacement
-                                        onActivated: (value) =>
-                                            app.settings.threadPlacement = value
-                                    }
-                                    PresetOriginLabel {
-                                        objectName: "threadPlacementPresetOrigin"
-                                        key: "threadPlacement"
-                                    }
-                                    Label {
-                                        Layout.fillWidth: true
-                                        Layout.leftMargin: AppTheme.spacing4
-                                        wrapMode: Text.WordWrap
-                                        lineHeight: AppTheme.lineHeightBody
-                                        lineHeightMode: Text.ProportionalHeight
-                                        color: AppTheme.stormTextMuted
-                                        font.pixelSize: AppTheme.textMeta
-                                        text: qsTr("Where an opened thread is shown: in place of "
-                                                   + "the room, with Back to return, or beside it. "
-                                                   + "Either way it loads the thread's whole "
-                                                   + "history and keeps its own draft.")
-                                    }
-                                }
-                                SettingsChoiceRow {
-                                    label: qsTr("Thread style")
-                                    SegmentedControl {
-                                        storm: true
-                                        objectName: "threadStyleControl"
-                                        model: [
-                                            { label: qsTr("Thread panel"), value: 0 },
-                                            { label: qsTr("Inline"), value: 1 },
-                                        ]
-                                        current: app.settings.threadStyle
-                                        onActivated: (value) =>
-                                            app.settings.threadStyle = value
-                                    }
-                                    Label {
-                                        Layout.fillWidth: true
-                                        Layout.leftMargin: AppTheme.spacing4
-                                        wrapMode: Text.WordWrap
-                                        lineHeight: AppTheme.lineHeightBody
-                                        lineHeightMode: Text.ProportionalHeight
-                                        color: AppTheme.stormTextMuted
-                                        font.pixelSize: AppTheme.textMeta
-                                        text: qsTr("Thread panel keeps thread replies out of the "
-                                                   + "room, like Element. Inline keeps them in the "
-                                                   + "room in time order with a thread tag, like "
-                                                   + "Nheko; click a tag to open that thread.")
-                                    }
-                                }
-                                SettingsCheckBox {
-                                    palette.windowText: AppTheme.stormText
-                                    objectName: "threadRootCollapsedCheck"
-                                    text: qsTr("Collapse the thread's first message")
-                                    checked: app.settings.threadRootCollapsed
-                                    onToggled: app.settings.threadRootCollapsed = checked
-                                    Accessible.description: qsTr(
-                                        "Show the message a thread started from as one line "
-                                        + "at the top of the thread")
                                 }
                             }
                         }
@@ -4534,7 +4658,7 @@ Item {
                                     objectName: "spacesRailDepthLabel"
                                     Layout.topMargin: AppTheme.spacing4
                                     Layout.leftMargin: AppTheme.spacing4
-                                    text: qsTr("Spaces rail depth")
+                                    text: qsTr("Spaces nesting style")
                                     color: AppTheme.stormText
                                     font.family: AppTheme.uiFont
                                     font.pixelSize: AppTheme.settingsHintSize
@@ -4725,15 +4849,15 @@ Item {
                                         ? qsTr("Notifications need the menu bar icon")
                                         : ""
                                 }
-                                SettingsCheckBox {
-                                    palette.windowText: AppTheme.stormText
-                                    objectName: "startInTrayCheck"
-                                    text: Qt.platform.os === "osx" ? qsTr("Start hidden in the menu bar")
-                                                       : qsTr("Start in the tray")
-                                    enabled: app.settings.closeToTray
-                                    checked: app.settings.startInTray
-                                    onToggled: app.settings.startInTray = checked
-                                    SettingsNeedsBadge { needs: qsTr("Keep running in the tray") }
+                                Label {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: AppTheme.spacing4
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: AppTheme.lineHeightBody
+                                    lineHeightMode: Text.ProportionalHeight
+                                    color: AppTheme.stormTextMuted
+                                    font.pixelSize: AppTheme.settingsHintSize
+                                    text: qsTr("Start in the tray and Start minimized are under System & permissions · Startup.")
                                 }
                                 Label {
                                     Layout.fillWidth: true
@@ -4807,22 +4931,10 @@ Item {
                                     Accessible.description: qsTr(
                                         "Show membership, profile, and room setting updates in timelines")
                                 }
-                                Label {
-                                    Layout.fillWidth: true
-                                    Layout.leftMargin: AppTheme.spacing4
-                                    wrapMode: Text.WordWrap
-                                    lineHeight: AppTheme.lineHeightBody
-                                    lineHeightMode: Text.ProportionalHeight
-                                    color: AppTheme.stormTextMuted
-                                    font.pixelSize: AppTheme.settingsHintSize
-                                    text: qsTr("Hide routine joins, leaves, profile changes, "
-                                               + "and room setting updates. Messages and "
-                                               + "decryption warnings remain visible.")
-                                }
                                 SettingsCheckBox {
                                     palette.windowText: AppTheme.stormText
                                     objectName: "showMembershipEventsCheck"
-                                    Layout.leftMargin: AppTheme.spacing16
+                                    Layout.leftMargin: AppTheme.spacing24
                                     enabled: app.settings.showRoomActivity
                                     text: qsTr("Joins, leaves and invites")
                                     checked: app.settings.showMembershipEvents
@@ -4834,7 +4946,7 @@ Item {
                                 SettingsCheckBox {
                                     palette.windowText: AppTheme.stormText
                                     objectName: "showProfileChangeEventsCheck"
-                                    Layout.leftMargin: AppTheme.spacing16
+                                    Layout.leftMargin: AppTheme.spacing24
                                     enabled: app.settings.showRoomActivity
                                     text: qsTr("Display name and avatar changes")
                                     checked: app.settings.showProfileChangeEvents
@@ -4842,6 +4954,18 @@ Item {
                                     Accessible.description: qsTr(
                                         "Show profile changes in timelines")
                                     SettingsNeedsBadge { needs: qsTr("Show room activity") }
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: AppTheme.spacing4
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: AppTheme.lineHeightBody
+                                    lineHeightMode: Text.ProportionalHeight
+                                    color: AppTheme.stormTextMuted
+                                    font.pixelSize: AppTheme.settingsHintSize
+                                    text: qsTr("Show routine joins, leaves, profile changes, "
+                                               + "and room setting updates. Messages and "
+                                               + "decryption warnings remain visible.")
                                 }
                                 SettingsCheckBox {
                                     palette.windowText: AppTheme.stormText
@@ -4873,129 +4997,177 @@ Item {
                                                + "attachment is not downloaded until you "
                                                + "expand it.")
                                 }
-                                Label {
+                                SettingsChoiceRow {
+                                    label: qsTr("Timeline detail")
                                     Layout.topMargin: AppTheme.spacing8
-                                    text: qsTr("Avatars in messages")
-                                    color: AppTheme.stormTextSecondary
-                                    font.pixelSize: AppTheme.settingsOptionSize
+                                    SegmentedControl {
+                                        storm: true
+                                        objectName: "timelineDetailControl"
+                                        model: [
+                                            { label: qsTr("Full"), value: 0 },
+                                            { label: qsTr("Balanced"), value: 1 },
+                                            { label: qsTr("Minimal"), value: 2 },
+                                        ]
+                                        current: root.timelineDetailPreset()
+                                        onActivated: (value) =>
+                                            root.applyTimelineDetailPreset(value)
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: AppTheme.spacing4
+                                        wrapMode: Text.WordWrap
+                                        lineHeight: AppTheme.lineHeightBody
+                                        lineHeightMode: Text.ProportionalHeight
+                                        color: AppTheme.stormTextMuted
+                                        font.pixelSize: AppTheme.settingsHintSize
+                                        text: root.timelineDetailPreset() === -1
+                                              ? qsTr("Customized. Open Customize below to adjust each element individually.")
+                                              : qsTr("Choose how much detail appears beside and beneath each message.")
+                                    }
                                 }
-                                AppComboBox {
+                                AppButton {
+                                    objectName: "timelineCustomizeToggle"
                                     storm: true
-                                    id: timelineAvatarsCombo
-                                    objectName: "timelineAvatarsCombo"
+                                    size: "sm"
+                                    text: (root.isDisclosureExpanded("timelineCustomize")
+                                           || root.timelineDetailPreset() === -1)
+                                          ? qsTr("Hide Customize")
+                                          : qsTr("Customize…")
+                                    onClicked: root.setDisclosureExpanded(
+                                        "timelineCustomize",
+                                        !(root.isDisclosureExpanded("timelineCustomize")
+                                          || root.timelineDetailPreset() === -1))
+                                }
+                                ColumnLayout {
                                     Layout.fillWidth: true
-                                    textRole: "label"
-                                    valueRole: "value"
-                                    model: root.timelineVisibilityChoices
-                                    function syncFromSetting() {
-                                        syncToValue(app.settings.timelineAvatars)
+                                    Layout.leftMargin: AppTheme.spacing8
+                                    spacing: AppTheme.spacing8
+                                    visible: root.isDisclosureExpanded("timelineCustomize")
+                                             || root.timelineDetailPreset() === -1
+                                    Label {
+                                        Layout.topMargin: AppTheme.spacing4
+                                        text: qsTr("Avatars in messages")
+                                        color: AppTheme.stormTextSecondary
+                                        font.pixelSize: AppTheme.settingsOptionSize
                                     }
-                                    Component.onCompleted: syncFromSetting()
-                                    Connections {
-                                        target: app.settings
-                                        function onTimelineAvatarsChanged() {
-                                            timelineAvatarsCombo.syncFromSetting()
+                                    AppComboBox {
+                                        storm: true
+                                        id: timelineAvatarsCombo
+                                        objectName: "timelineAvatarsCombo"
+                                        Layout.fillWidth: true
+                                        textRole: "label"
+                                        valueRole: "value"
+                                        model: root.timelineVisibilityChoices
+                                        function syncFromSetting() {
+                                            syncToValue(app.settings.timelineAvatars)
                                         }
-                                    }
-                                    onActivated: app.settings.timelineAvatars = currentValue
-                                    Accessible.description: qsTr("Show sender pictures beside messages, only on the message under the pointer, or not at all")
-                                }
-                                Label {
-                                    Layout.topMargin: AppTheme.spacing8
-                                    text: qsTr("Reactions")
-                                    color: AppTheme.stormTextSecondary
-                                    font.pixelSize: AppTheme.settingsOptionSize
-                                }
-                                AppComboBox {
-                                    storm: true
-                                    id: timelineReactionsCombo
-                                    objectName: "timelineReactionsCombo"
-                                    Layout.fillWidth: true
-                                    textRole: "label"
-                                    valueRole: "value"
-                                    model: root.timelineVisibilityChoices
-                                    function syncFromSetting() {
-                                        syncToValue(app.settings.timelineReactions)
-                                    }
-                                    Component.onCompleted: syncFromSetting()
-                                    Connections {
-                                        target: app.settings
-                                        function onTimelineReactionsChanged() {
-                                            timelineReactionsCombo.syncFromSetting()
+                                        Component.onCompleted: syncFromSetting()
+                                        Connections {
+                                            target: app.settings
+                                            function onTimelineAvatarsChanged() {
+                                                timelineAvatarsCombo.syncFromSetting()
+                                            }
                                         }
+                                        onActivated: app.settings.timelineAvatars = currentValue
+                                        Accessible.description: qsTr("Show sender pictures beside messages, only on the message under the pointer, or not at all")
                                     }
-                                    onActivated: app.settings.timelineReactions = currentValue
-                                    Accessible.description: qsTr("Show reactions under messages, only on the message under the pointer, or not at all")
-                                }
-                                Label {
-                                    Layout.topMargin: AppTheme.spacing8
-                                    text: qsTr("Read receipts")
-                                    color: AppTheme.stormTextSecondary
-                                    font.pixelSize: AppTheme.settingsOptionSize
-                                }
-                                AppComboBox {
-                                    storm: true
-                                    id: timelineReadReceiptsCombo
-                                    objectName: "timelineReadReceiptsCombo"
-                                    Layout.fillWidth: true
-                                    textRole: "label"
-                                    valueRole: "value"
-                                    model: root.timelineVisibilityChoices
-                                    function syncFromSetting() {
-                                        syncToValue(app.settings.timelineReadReceipts)
+                                    Label {
+                                        Layout.topMargin: AppTheme.spacing8
+                                        text: qsTr("Reactions")
+                                        color: AppTheme.stormTextSecondary
+                                        font.pixelSize: AppTheme.settingsOptionSize
                                     }
-                                    Component.onCompleted: syncFromSetting()
-                                    Connections {
-                                        target: app.settings
-                                        function onTimelineReadReceiptsChanged() {
-                                            timelineReadReceiptsCombo.syncFromSetting()
+                                    AppComboBox {
+                                        storm: true
+                                        id: timelineReactionsCombo
+                                        objectName: "timelineReactionsCombo"
+                                        Layout.fillWidth: true
+                                        textRole: "label"
+                                        valueRole: "value"
+                                        model: root.timelineVisibilityChoices
+                                        function syncFromSetting() {
+                                            syncToValue(app.settings.timelineReactions)
                                         }
-                                    }
-                                    onActivated: app.settings.timelineReadReceipts = currentValue
-                                    Accessible.description: qsTr("Show who has read up to a message, only on the message under the pointer, or not at all")
-                                }
-                                Label {
-                                    Layout.topMargin: AppTheme.spacing8
-                                    text: qsTr("Message actions on hover")
-                                    color: AppTheme.stormTextSecondary
-                                    font.pixelSize: AppTheme.settingsOptionSize
-                                }
-                                AppComboBox {
-                                    storm: true
-                                    id: timelineMessageActionsCombo
-                                    objectName: "timelineMessageActionsCombo"
-                                    Layout.fillWidth: true
-                                    textRole: "label"
-                                    valueRole: "value"
-                                    model: [root.timelineVisibilityChoices[0],
-                                            root.timelineVisibilityChoices[2]]
-                                    function syncFromSetting() {
-                                        syncToValue(app.settings.timelineMessageActions)
-                                    }
-                                    Component.onCompleted: syncFromSetting()
-                                    Connections {
-                                        target: app.settings
-                                        function onTimelineMessageActionsChanged() {
-                                            timelineMessageActionsCombo.syncFromSetting()
+                                        Component.onCompleted: syncFromSetting()
+                                        Connections {
+                                            target: app.settings
+                                            function onTimelineReactionsChanged() {
+                                                timelineReactionsCombo.syncFromSetting()
+                                            }
                                         }
+                                        onActivated: app.settings.timelineReactions = currentValue
+                                        Accessible.description: qsTr("Show reactions under messages, only on the message under the pointer, or not at all")
                                     }
-                                    onActivated: app.settings.timelineMessageActions = currentValue
-                                    Accessible.description: qsTr("Show the react, reply and thread buttons on the message under the pointer, or not at all. The right-click menu offers every action either way")
-                                }
-                                Label {
-                                    objectName: "timelineVisibilityHint"
-                                    Layout.fillWidth: true
-                                    Layout.leftMargin: AppTheme.spacing4
-                                    wrapMode: Text.WordWrap
-                                    lineHeight: AppTheme.lineHeightBody
-                                    lineHeightMode: Text.ProportionalHeight
-                                    color: AppTheme.stormTextMuted
-                                    font.pixelSize: AppTheme.settingsHintSize
-                                    text: qsTr("Applies to rooms, threads and jump-to-message "
-                                               + "views. \"On hover\" also shows them on the "
-                                               + "message selected with the keyboard. Hiding "
-                                               + "read receipts here does not stop sending "
-                                               + "your own; that is under Privacy.")
+                                    Label {
+                                        Layout.topMargin: AppTheme.spacing8
+                                        text: qsTr("Read receipts")
+                                        color: AppTheme.stormTextSecondary
+                                        font.pixelSize: AppTheme.settingsOptionSize
+                                    }
+                                    AppComboBox {
+                                        storm: true
+                                        id: timelineReadReceiptsCombo
+                                        objectName: "timelineReadReceiptsCombo"
+                                        Layout.fillWidth: true
+                                        textRole: "label"
+                                        valueRole: "value"
+                                        model: root.timelineVisibilityChoices
+                                        function syncFromSetting() {
+                                            syncToValue(app.settings.timelineReadReceipts)
+                                        }
+                                        Component.onCompleted: syncFromSetting()
+                                        Connections {
+                                            target: app.settings
+                                            function onTimelineReadReceiptsChanged() {
+                                                timelineReadReceiptsCombo.syncFromSetting()
+                                            }
+                                        }
+                                        onActivated: app.settings.timelineReadReceipts = currentValue
+                                        Accessible.description: qsTr("Show who has read up to a message, only on the message under the pointer, or not at all")
+                                    }
+                                    Label {
+                                        Layout.topMargin: AppTheme.spacing8
+                                        text: qsTr("Message actions on hover")
+                                        color: AppTheme.stormTextSecondary
+                                        font.pixelSize: AppTheme.settingsOptionSize
+                                    }
+                                    AppComboBox {
+                                        storm: true
+                                        id: timelineMessageActionsCombo
+                                        objectName: "timelineMessageActionsCombo"
+                                        Layout.fillWidth: true
+                                        textRole: "label"
+                                        valueRole: "value"
+                                        model: [root.timelineVisibilityChoices[0],
+                                                root.timelineVisibilityChoices[2]]
+                                        function syncFromSetting() {
+                                            syncToValue(app.settings.timelineMessageActions)
+                                        }
+                                        Component.onCompleted: syncFromSetting()
+                                        Connections {
+                                            target: app.settings
+                                            function onTimelineMessageActionsChanged() {
+                                                timelineMessageActionsCombo.syncFromSetting()
+                                            }
+                                        }
+                                        onActivated: app.settings.timelineMessageActions = currentValue
+                                        Accessible.description: qsTr("Show the react, reply and thread buttons on the message under the pointer, or not at all. The right-click menu offers every action either way")
+                                    }
+                                    Label {
+                                        objectName: "timelineVisibilityHint"
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: AppTheme.spacing4
+                                        wrapMode: Text.WordWrap
+                                        lineHeight: AppTheme.lineHeightBody
+                                        lineHeightMode: Text.ProportionalHeight
+                                        color: AppTheme.stormTextMuted
+                                        font.pixelSize: AppTheme.settingsHintSize
+                                        text: qsTr("Applies to rooms, threads and jump-to-message "
+                                                   + "views. \"On hover\" also shows them on the "
+                                                   + "message selected with the keyboard. Hiding "
+                                                   + "read receipts here does not stop sending "
+                                                   + "your own; that is under Privacy.")
+                                    }
                                 }
                                 SettingsCheckBox {
                                     palette.windowText: AppTheme.stormText
@@ -5909,6 +6081,25 @@ Item {
                                     font.weight: AppTheme.weightStrong
                                     text: qsTr("Takes effect the next time "
                                                + "Lightning starts.")
+                                }
+                                SettingsCheckBox {
+                                    objectName: "newRoomsEncryptedCheck"
+                                    Layout.topMargin: AppTheme.spacing8
+                                    palette.windowText: AppTheme.stormText
+                                    text: qsTr("Encrypt new private rooms by default")
+                                    checked: app.settings.newRoomsEncrypted
+                                    onToggled:
+                                        app.settings.newRoomsEncrypted = checked
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: AppTheme.spacing4
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: AppTheme.lineHeightBody
+                                    lineHeightMode: Text.ProportionalHeight
+                                    color: AppTheme.stormTextMuted
+                                    font.pixelSize: AppTheme.settingsHintSize
+                                    text: qsTr("Turn off to create new private rooms without end-to-end encryption by default. You can still toggle encryption per room in the Create a room dialog.")
                                 }
                             }
                         }
@@ -7303,24 +7494,14 @@ Item {
                                                    + "can; on macOS it cannot, and Lightning's "
                                                    + "chime plays instead."))
                                 }
-                                SettingsCheckBox {
-                                    objectName: "ringForCallsCheck"
-                                    palette.windowText: AppTheme.stormText
-                                    text: qsTr("Ring for incoming voice calls")
-                                    enabled: app.settings.notificationsEnabled
-                                    checked: app.settings.ringForCalls
-                                    onToggled:
-                                        app.settings.ringForCalls = checked
-                                    Accessible.description:
-                                        qsTr("Repeat the call sound while an "
-                                             + "incoming voice call is "
-                                             + "ringing. This is independent of "
-                                             + "Notification sound: the ring "
-                                             + "follows this setting alone. "
-                                             + "Turning it off still shows "
-                                             + "the call — it only silences "
-                                             + "the ring.")
-                                    SettingsNeedsBadge { needs: qsTr("Desktop notifications") }
+                                Label {
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: AppTheme.lineHeightBody
+                                    lineHeightMode: Text.ProportionalHeight
+                                    color: AppTheme.stormTextMuted
+                                    font.pixelSize: AppTheme.settingsHintSize
+                                    text: qsTr("Call ring and call sound settings are under Sound & video · Call sounds.")
                                 }
                                 Label {
                                     Layout.fillWidth: true
@@ -7763,6 +7944,26 @@ Item {
                                              Math.round(value)
                                 }
 
+                                SettingsCheckBox {
+                                    objectName: "ringForCallsCheck"
+                                    Layout.topMargin: AppTheme.spacing8
+                                    palette.windowText: AppTheme.stormText
+                                    text: qsTr("Ring for incoming voice calls")
+                                    enabled: app.settings.notificationsEnabled
+                                    checked: app.settings.ringForCalls
+                                    onToggled:
+                                        app.settings.ringForCalls = checked
+                                    Accessible.description:
+                                        qsTr("Repeat the call sound while an "
+                                             + "incoming voice call is "
+                                             + "ringing. This is independent of "
+                                             + "Notification sound: the ring "
+                                             + "follows this setting alone. "
+                                             + "Turning it off still shows "
+                                             + "the call — it only silences "
+                                             + "the ring.")
+                                    SettingsNeedsBadge { needs: qsTr("Desktop notifications") }
+                                }
                                 RowLayout {
                                     Layout.fillWidth: true
                                     Layout.topMargin: AppTheme.spacing8
@@ -7808,7 +8009,7 @@ Item {
                                     lineHeightMode: Text.ProportionalHeight
                                     color: AppTheme.stormTextMuted
                                     font.pixelSize: AppTheme.settingsHintSize
-                                    text: qsTr("These sounds play only on this computer; nobody else in the call hears them. While you are deafened, only your own actions make a sound. Whether a call rings at all is set under Notifications.")
+                                    text: qsTr("These sounds play only on this computer; nobody else in the call hears them. While you are deafened, only your own actions make a sound.")
                                 }
                             }
                         }
@@ -8742,25 +8943,6 @@ Item {
                             }
                         }
 
-                        SettingsCard {
-                            ColumnLayout {
-                                width: parent.width
-                                spacing: AppTheme.spacing8
-                                Label {
-                                    text: qsTr("Startup")
-                                    color: AppTheme.stormTextSecondary
-                                    font.pixelSize: AppTheme.settingsOptionSize
-                                    font.weight: AppTheme.weightStrong
-                                }
-                                SettingsCheckBox {
-                                    palette.windowText: AppTheme.stormText
-                                    objectName: "startMinimizedCheck"
-                                    text: qsTr("Start minimized")
-                                    checked: app.settings.startMinimized
-                                    onToggled: app.settings.startMinimized = checked
-                                }
-                            }
-                        }
 
                         SettingsBackupSection {
                             Layout.fillWidth: true
@@ -10699,6 +10881,25 @@ Item {
                                         checked: app.settings.autostartEnabled
                                         enabled: !app.backgroundPortal.busy
                                         onToggled: app.settings.autostartEnabled = checked
+                                    }
+                                    SettingsCheckBox {
+                                        palette.windowText: AppTheme.stormText
+                                        objectName: "startMinimizedCheck"
+                                        text: qsTr("Start minimized")
+                                        checked: app.settings.startMinimized
+                                        onToggled: app.settings.startMinimized = checked
+                                    }
+                                    SettingsCheckBox {
+                                        visible: app.trayAvailable
+                                        palette.windowText: AppTheme.stormText
+                                        objectName: "startInTrayCheck"
+                                        text: Qt.platform.os === "osx"
+                                              ? qsTr("Start hidden in the menu bar")
+                                              : qsTr("Start in the tray")
+                                        enabled: app.settings.closeToTray
+                                        checked: app.settings.startInTray
+                                        onToggled: app.settings.startInTray = checked
+                                        SettingsNeedsBadge { needs: qsTr("Keep running in the tray") }
                                     }
                                     Label {
                                         objectName: "autostartStatusLabel"

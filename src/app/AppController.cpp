@@ -2324,6 +2324,7 @@ true, ringSeconds, acceptOffered,
     }, [this](const QString &id) {
         return m_settings->roomNotificationMode(id);
     });
+    m_roomBatch->setSpaceManager(m_spaces.get());
     connect(m_client.get(), &MatrixClient::loginSucceeded, m_roomBatch.get(),
             [this](const QString &id) { m_roomBatch->setAccount(id); });
     connect(this, &AppController::accountSwitchingChanged, m_roomBatch.get(),

@@ -2,6 +2,7 @@
 #include "app/RoomInfoController.h"
 #include "models/RoomListModel.h"
 #include "matrix/MatrixClient.h"
+#include "spaces/SpaceManager.h"
 #include <QTimer>
 #include <utility>
 
@@ -60,6 +61,19 @@ void RoomBatchController::configure(MatrixClient *client, RoomListModel *rooms,
     });
 }
 
+void RoomBatchController::setSpaceManager(SpaceManager *spaces)
+{
+    m_spaces = spaces;
+    if (!m_spaces)
+        return;
+    connect(m_spaces, &SpaceManager::childAddFinished, this,
+            [this](const QString &spaceId, const QString &roomId, bool ok) {
+        if (m_action == QLatin1String("add_to_space")
+            && spaceId == m_targetSpaceId)
+            finish(roomId, ok);
+    });
+}
+
 void RoomBatchController::setAccount(const QString &id)
 {
     if (id == m_account && !id.isEmpty()) return;
@@ -72,7 +86,7 @@ void RoomBatchController::clear()
     ++m_generation;
     disconnect(m_tagFailureConnection);
     m_selected.clear(); m_order.clear(); m_results.clear(); m_names.clear(); m_queue.clear();
-    m_active.clear(); m_action.clear(); m_mode = -1;
+    m_active.clear(); m_action.clear(); m_targetSpaceId.clear(); m_mode = -1;
     m_selecting = false; m_confirmLeave = false;
     emit changed();
 }
@@ -148,6 +162,24 @@ void RoomBatchController::run(const QString &action, int mode)
     }
     emit changed(); advance();
 }
+void RoomBatchController::addToSpace(const QString &spaceId)
+{
+    if (busy() || m_confirmLeave || m_account.isEmpty() || m_order.isEmpty()
+        || !m_spaces || !SpaceManager::isRealSpaceId(spaceId)
+        || !m_spaces->canManageSpaceChildren(spaceId))
+        return;
+    ++m_generation;
+    m_action = QStringLiteral("add_to_space");
+    m_targetSpaceId = spaceId;
+    m_mode = -1;
+    m_results.clear(); m_names.clear();
+    for (const auto &id : m_order) {
+        m_names.insert(id, m_rooms->findRoom(id).value(QStringLiteral("name")).toString());
+        m_results.insert(id, QStringLiteral("pending"));
+        m_queue.append(id);
+    }
+    emit changed(); advance();
+}
 void RoomBatchController::retryFailed()
 {
     if (busy() || m_confirmLeave || m_account.isEmpty() || !canRetry()) return;
@@ -182,6 +214,16 @@ void RoomBatchController::advance()
     m_active = m_queue.takeFirst();
     const auto id = m_active;
     if (!validRoom(id)) { finish(id, false); return; }
+    if (m_action == QLatin1String("add_to_space")) {
+        if (!m_spaces || m_targetSpaceId.isEmpty()) {
+            finish(id, false);
+            return;
+        }
+        if (m_spaces->includesRoom(m_targetSpaceId, id)) {
+            finish(id, true);
+            return;
+        }
+    }
     if (m_action == QLatin1String("favourite") || m_action == QLatin1String("low_priority")) {
         for (const auto &room : m_client->rooms())
             if (room.id == id
@@ -214,6 +256,8 @@ void RoomBatchController::advance()
             return;
         }
     }
+    else if (m_action == QLatin1String("add_to_space"))
+        m_spaces->addRoomToSpace(m_targetSpaceId, id);
     else if (m_action == QLatin1String("leave")) m_info->leaveRoom(id);
     // A backend that never reports an outcome must not block the rest forever.
     // Timeout is failure, never inferred success. Generation prevents old work

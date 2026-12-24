@@ -10,6 +10,7 @@
 class MatrixClient;
 class RoomListModel;
 class RoomInfoController;
+class SpaceManager;
 
 // Ephemeral foreground-account selection. One request at a time means room-only
 // acknowledgements cannot be mistaken for the result of another batch request.
@@ -32,6 +33,7 @@ public:
                    RoomInfoController *info,
                    std::function<void(const QString &, int)> notificationWrite,
                    std::function<int(const QString &)> notificationRead = {});
+    void setSpaceManager(SpaceManager *spaces);
     void setAccount(const QString &accountId);
     bool selecting() const { return m_selecting; }
     int selectionCount() const { return m_selected.size(); }
@@ -49,6 +51,7 @@ public:
     Q_INVOKABLE void selectRange(const QStringList &roomIds);
     Q_INVOKABLE void exitSelection();
     Q_INVOKABLE void run(const QString &action, int mode = -1);
+    Q_INVOKABLE void addToSpace(const QString &spaceId);
     Q_INVOKABLE void retryFailed();
     Q_INVOKABLE void requestLeave();
     Q_INVOKABLE void confirmLeave();
@@ -63,6 +66,7 @@ private:
     MatrixClient *m_client = nullptr;
     RoomListModel *m_rooms = nullptr;
     RoomInfoController *m_info = nullptr;
+    SpaceManager *m_spaces = nullptr;
     std::function<void(const QString &, int)> m_notificationWrite;
     std::function<int(const QString &)> m_notificationRead;
     QString m_account;
@@ -75,6 +79,7 @@ private:
     QStringList m_queue;
     QString m_active;
     QString m_action;
+    QString m_targetSpaceId;
     int m_mode = -1;
     bool m_selecting = false;
     bool m_confirmLeave = false;

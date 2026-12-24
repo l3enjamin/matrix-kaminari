@@ -890,6 +890,50 @@ Rectangle {
                             AppButton { text: qsTr("Mentions"); enabled: app.roomBatch.selectionCount > 0 && !app.roomBatch.busy; onClicked: app.roomBatch.run("notification", 1) }
                             AppButton { text: qsTr("Mute"); enabled: app.roomBatch.selectionCount > 0 && !app.roomBatch.busy; onClicked: app.roomBatch.run("notification", 2) }
                             AppButton { text: qsTr("Default"); enabled: app.roomBatch.selectionCount > 0 && !app.roomBatch.busy; onClicked: app.roomBatch.run("notification", 3) }
+                            AppButton {
+                                id: batchAddToSpaceButton
+                                objectName: "roomBatchAddToSpaceButton"
+                                visible: app.spaces && app.spaces.hasSpaces
+                                text: qsTr("Add to space…")
+                                enabled: app.roomBatch.selectionCount > 0 && !app.roomBatch.busy
+                                onClicked: {
+                                    var list = app.spaces ? app.spaces.allSpaces() : []
+                                    var items = []
+                                    for (var i = 0; i < list.length; ++i) {
+                                        var sp = list[i]
+                                        if (sp && sp.spaceId && sp.spaceId.startsWith("!")
+                                                && sp.canManageChildren) {
+                                            items.push(sp)
+                                        }
+                                    }
+                                    batchSpaceRepeater.model = items
+                                    batchSpaceMenu.open()
+                                }
+                                AppMenu {
+                                    id: batchSpaceMenu
+                                    objectName: "roomBatchSpaceMenu"
+                                    y: -height
+                                    Repeater {
+                                        id: batchSpaceRepeater
+                                        delegate: AppMenuItem {
+                                            required property var modelData
+                                            readonly property bool isCurrentSpace:
+                                                app.spaces
+                                                && app.spaces.activeSpaceId === modelData.spaceId
+                                            text: isCurrentSpace
+                                                  ? qsTr("%1 (current)").arg(modelData.name)
+                                                  : modelData.name
+                                            enabled: !isCurrentSpace
+                                            onTriggered: app.roomBatch.addToSpace(modelData.spaceId)
+                                        }
+                                    }
+                                    AppMenuItem {
+                                        visible: batchSpaceRepeater.count === 0
+                                        enabled: false
+                                        text: qsTr("No spaces you can edit")
+                                    }
+                                }
+                            }
                             AppButton { text: qsTr("Leave…"); enabled: app.roomBatch.selectionCount > 0 && !app.roomBatch.busy; onClicked: app.roomBatch.requestLeave() }
                             AppButton { text: qsTr("Retry failed"); visible: app.roomBatch.canRetry; enabled: !app.roomBatch.busy; onClicked: app.roomBatch.retryFailed() }
                             AppButton { text: qsTr("Done"); onClicked: app.roomBatch.exitSelection() }

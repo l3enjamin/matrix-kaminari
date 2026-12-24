@@ -358,6 +358,8 @@ QVariantList SpaceManager::allSpaces() const
             }
         }
         entry.insert(QStringLiteral("lastActivityMs"), newest);
+        entry.insert(QStringLiteral("canManageChildren"),
+                     canManageSpaceChildren(spaceId));
         out.append(entry);
     }
     return out;

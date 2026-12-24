@@ -68,6 +68,8 @@ class SettingsManager : public QObject
                    NOTIFY notificationPreviewEncryptedChanged)
     Q_PROPERTY(bool strictDeviceTrust READ strictDeviceTrust
                    WRITE setStrictDeviceTrust NOTIFY strictDeviceTrustChanged)
+    Q_PROPERTY(bool newRoomsEncrypted READ newRoomsEncrypted
+                   WRITE setNewRoomsEncrypted NOTIFY newRoomsEncryptedChanged)
     Q_PROPERTY(int activityReadHorizonDays READ activityReadHorizonDays
                    WRITE setActivityReadHorizonDays
                    NOTIFY activityReadHorizonDaysChanged)
@@ -488,6 +490,8 @@ public:
     void setCallShareAudioApps(const QStringList &keys);
     bool strictDeviceTrust() const;
     void setStrictDeviceTrust(bool v);
+    bool newRoomsEncrypted() const;
+    void setNewRoomsEncrypted(bool v);
     static constexpr int kDefaultActivityReadHorizonDays = 60;
     static constexpr int kMaxActivityReadHorizonDays = 3650;
     int activityReadHorizonDays() const;
@@ -1033,6 +1037,7 @@ Q_SIGNALS:
     void callPictureInPictureChanged();
     void noiseSuppressionModeChanged();
     void strictDeviceTrustChanged();
+    void newRoomsEncryptedChanged();
     void activityReadHorizonDaysChanged();
     void labsConcurrentAccountsChanged();
     void labsConcurrentAccountsWarmSlotChanged();

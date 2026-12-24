@@ -5602,7 +5602,7 @@ private slots:
             {"compactRoomListCheck", "layout"}, {"spaceBannersVisibleCheck", "layout"},
             {"roomListWidthSlider", "layout"}, {"keepRoomListOrderStillCheck", "layout"},
             {"sidePanelWidthSlider", "layout"}, {"closeToTrayCheck", "layout"},
-            {"startInTrayCheck", "layout"},
+            {"startInTrayCheck", "system"},
             {"showRoomActivityCheck", "chat"}, {"showMembershipEventsCheck", "chat"},
             {"collapseEmbedsCheck", "chat"}, {"timelineWheelSpeedCombo", "chat"},
             {"conversationReturnCombo", "chat"}, {"showSelectionOnReturnCheck", "chat"},
