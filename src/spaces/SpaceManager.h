@@ -80,8 +80,12 @@ public:
     }
     bool activeSpaceCanManageChildren() const
     {
-        return isRealSpaceId(m_activeSpaceId)
-            && m_manageChildren.value(m_activeSpaceId, false);
+        return canManageSpaceChildren(m_activeSpaceId);
+    }
+    Q_INVOKABLE bool canManageSpaceChildren(const QString &spaceId) const
+    {
+        return isRealSpaceId(spaceId)
+            && m_manageChildren.value(spaceId, false);
     }
     bool    hasSpaces() const { return !m_spaces.isEmpty(); }
     int     spaceCount() const { return m_spaces.size(); }

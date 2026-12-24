@@ -2254,6 +2254,20 @@ void SettingsManager::setStrictDeviceTrust(bool v)
     Q_EMIT strictDeviceTrustChanged();
 }
 
+bool SettingsManager::newRoomsEncrypted() const
+{
+    return m_store->value(QStringLiteral("privacy/newRoomsEncrypted"), true)
+        .toBool();
+}
+
+void SettingsManager::setNewRoomsEncrypted(bool v)
+{
+    if (newRoomsEncrypted() == v)
+        return;
+    m_store->setValue(QStringLiteral("privacy/newRoomsEncrypted"), v);
+    Q_EMIT newRoomsEncryptedChanged();
+}
+
 int SettingsManager::activityReadHorizonDays() const
 {
     const QVariant v = m_store->value(QLatin1String(kActivityReadHorizonDays));

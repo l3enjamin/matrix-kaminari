@@ -69,7 +69,8 @@ Dialog {
         roomTopicText = ""
         roomAliasText = ""
         roomIsPublic = false
-        roomEncrypted = true
+        roomEncrypted = (typeof app !== "undefined" && app && app.settings)
+                        ? app.settings.newRoomsEncrypted : true
         addToSpaceChecked = false
         roomInvites = []
         roomAvatarPath = ""
